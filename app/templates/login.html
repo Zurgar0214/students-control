@@ -1,10 +1,15 @@
 {% extends "base.html" %}
+{% block body_class %}page-login{% endblock %}
 {% block content %}
-<form method="post" action="/login" class="card">
-  <h2>Ingresar</h2>
-  {% if error %}<p class="err">{{ error }}</p>{% endif %}
-  <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
-  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-  <button class="big">Entrar</button>
-</form>
+<section class="login">
+  <img class="crest" src="/static/logo.png" alt="Escudo del Colegio Oficial Sara Ospina Grisales" width="120" height="121">
+  <h1>{{ school }}</h1>
+  <p class="lead">Registro de llegada de estudiantes</p>
+  <form method="post" action="/login" class="panel">
+    {% if error %}<p class="err" role="alert">{{ error }}. Revisa los datos e inténtalo de nuevo.</p>{% endif %}
+    <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
+    <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Entrar</button>
+  </form>
+</section>
 {% endblock %}

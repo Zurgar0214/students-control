@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<form method="get" action="/report.csv" class="card">
-  <h2>Reporte de ingresos</h2>
-  <label>Desde <input type="date" name="start" value="{{ today }}" required></label>
-  <label>Hasta <input type="date" name="end" value="{{ today }}" required></label>
-  <button class="big">Descargar CSV</button>
+<section class="today">
+  <h1>Reporte de llegadas</h1>
+  <p class="count">Descarga las llegadas registradas entre dos fechas, en un archivo que abre Excel.</p>
+</section>
+<form method="get" action="/report.csv" class="panel">
+  <div class="dates">
+    <label>Desde <input type="date" name="start" value="{{ today }}" required></label>
+    <label>Hasta <input type="date" name="end" value="{{ today }}" required></label>
+  </div>
+  <button class="primary">Descargar reporte</button>
 </form>
 {% endblock %}

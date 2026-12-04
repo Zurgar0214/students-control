@@ -86,9 +86,10 @@ def create_app(settings: Settings = None, notifier=None) -> FastAPI:
         return [(p, p) for p in student.phones]
 
     def message(student, moment):
-        text = (f"Hola {student.guardian or 'acudiente'}. Le informamos que {student.name} "
-                f"ingresó a la {settings.school_name} hoy {db.fmt_date(moment)} a las "
-                f"{db.fmt_time(moment)}. Docente {settings.display_name}.")
+        saludo = f"Estimado(a) {student.guardian}:" if student.guardian else "Estimado(a) acudiente:"
+        text = (f"{saludo} La {settings.school_name} le informa que su hijo(a) {student.name} "
+                f"llegó a clase hoy {db.fmt_date(moment)} a las {db.fmt_time(moment)}, "
+                f"con la docente {settings.display_name}.")
         return ("[PRUEBA] " + text) if settings.is_test else text
 
     # ---------- rutas ----------
@@ -128,8 +129,14 @@ def create_app(settings: Settings = None, notifier=None) -> FastAPI:
                     for s in sorted(students.values(), key=lambda x: (x.group, x.name))]
         finally:
             conn.close()
+        now = db.now()
+        dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+        meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                 "septiembre", "octubre", "noviembre", "diciembre"]
+        today_long = f"{dias[now.weekday()]} {now.day} de {meses[now.month - 1]}"
         return render(request, "index.html", rows=rows, groups=groups,
-                      today=db.fmt_date(db.now()))
+                      today=db.fmt_date(now), today_long=today_long,
+                      arrived=sum(1 for r in rows if r["state"]))
 
     @app.post("/arrive/{key}", response_class=HTMLResponse)
     def arrive(request: Request, key: str):

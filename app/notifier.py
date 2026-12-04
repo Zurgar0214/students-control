@@ -44,15 +44,18 @@ class CallMeBotNotifier(Notifier):
 class TwilioNotifier(Notifier):
     name = "twilio"
 
-    def __init__(self, sid: str, token: str, from_: str):
-        self.sid, self.token, self.from_ = sid, token, from_
+    def __init__(self, sid: str, token: str, from_: str, api_key: str = "", api_secret: str = ""):
+        self.sid, self.from_ = sid, from_
+        # API Key (SK...) + secret si están; si no, Account SID + Auth Token
+        use_key = api_key.startswith("SK") and api_secret
+        self.auth = (api_key, api_secret) if use_key else (sid, token)
 
     def send(self, to_e164, text):
         try:
             r = httpx.post(
                 f"https://api.twilio.com/2010-04-01/Accounts/{self.sid}/Messages.json",
                 data={"From": self.from_, "To": "whatsapp:" + to_e164, "Body": text},
-                auth=(self.sid, self.token),
+                auth=self.auth,
                 timeout=15,
             )
         except Exception as e:  # noqa: BLE001
@@ -69,5 +72,6 @@ def build_notifier(settings) -> Notifier:
     if settings.notifier == "callmebot":
         return CallMeBotNotifier(settings.callmebot_apikey)
     if settings.notifier == "twilio":
-        return TwilioNotifier(settings.twilio_sid, settings.twilio_token, settings.twilio_from)
+        return TwilioNotifier(settings.twilio_sid, settings.twilio_token, settings.twilio_from,
+                              settings.twilio_api_key, settings.twilio_api_secret)
     return ConsoleNotifier()

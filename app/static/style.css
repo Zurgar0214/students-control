@@ -1,29 +1,122 @@
+/* Colores tomados del escudo del colegio */
+:root {
+  --azul: #1D4E9E;
+  --tinta: #12305F;
+  --gris: #8D98A5;
+  --oro: #E0B21B;
+  --fondo: #EEF2F7;
+  --linea: #D5DCE6;
+  --texto: #1B2433;
+  --suave: #566275;
+  --error: #B3261E;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1d2733; }
-.banner { background: #f5b301; color: #222; padding: .5rem 1rem; text-align: center; font-weight: 600; }
-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-  gap: .5rem; padding: .75rem 1rem; background: #0b5394; color: #fff; }
-header h1 { font-size: 1.1rem; margin: 0; }
-.sub { margin: 0; font-size: .85rem; opacity: .85; }
-nav { display: flex; gap: 1rem; align-items: center; }
-nav a, button.link { color: #fff; background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
-nav form { margin: 0; }
-main { max-width: 760px; margin: 0 auto; padding: 1rem; }
-.filters { display: flex; gap: .5rem; margin-bottom: .75rem; }
-input, select { font: inherit; padding: .7rem; border: 1px solid #b8c2cc; border-radius: 8px; width: 100%; background: #fff; }
-.filters input { flex: 2; } .filters select { flex: 1; }
-.students { list-style: none; margin: 0; padding: 0; }
-.students li { display: flex; justify-content: space-between; align-items: center; gap: .75rem;
-  background: #fff; border-radius: 10px; padding: .75rem; margin-bottom: .5rem; box-shadow: 0 1px 2px #0002; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1rem/1.5 var(--body); background: var(--fondo); color: var(--texto); }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+/* Aviso de modo pruebas: franja dorada del caduceo */
+.banner { background: var(--oro); color: var(--tinta); padding: .45rem 1rem; text-align: center;
+  font-weight: 700; font-size: .875rem; }
+
+/* Encabezado */
+.top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+  padding: .6rem 1rem; background: #fff; border-bottom: 4px solid var(--azul); }
+.brand { display: flex; align-items: center; gap: .65rem; color: var(--tinta); text-decoration: none; min-width: 0; }
+.brand img { flex: none; }
+.brand span { display: flex; flex-direction: column; line-height: 1.2; }
+.brand strong { font: 700 1.05rem/1.15 var(--display); }
+.brand small { color: var(--suave); font-size: .8rem; }
+.top nav { display: flex; align-items: center; gap: .25rem; }
+.top nav form { margin: 0; }
+.top nav a, .link { font: 700 .9rem var(--body); color: var(--azul); background: none; border: 0;
+  padding: .5rem .65rem; border-radius: 6px; text-decoration: none; cursor: pointer; }
+.top nav a[aria-current="page"] { background: var(--fondo); color: var(--tinta); }
+.link { color: var(--suave); }
+
+main { max-width: 720px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+/* Resumen del día */
+.today h1 { font: 700 clamp(1.6rem, 5vw, 2.2rem)/1.1 var(--display); color: var(--tinta); margin: 0 0 .25rem; }
+.today h1::first-letter { text-transform: uppercase; }
+.count { margin: 0 0 .6rem; color: var(--suave); }
+#arrived { font: 700 1.25rem var(--display); color: var(--azul); }
+.meter { height: 6px; background: var(--linea); border-radius: 3px; overflow: hidden; margin-bottom: 1.25rem; }
+.meter span { display: block; height: 100%; background: var(--azul); transition: width .4s ease; }
+
+/* Filtros */
+.filters { position: sticky; top: 0; z-index: 2; display: flex; gap: .5rem; align-items: center;
+  padding: .5rem 0; background: var(--fondo); }
+input, select { font: inherit; padding: .75rem .85rem; border: 1px solid var(--linea); border-radius: 8px;
+  width: 100%; background: #fff; color: var(--texto); }
+input:focus, select:focus { border-color: var(--azul); }
+.filters input { flex: 1; }
+.filters select { flex: 0 0 11rem; }
+.group-tag { flex: none; font: 600 1rem var(--display); color: var(--tinta); padding: 0 .25rem; }
+
+/* Lista: una sola hoja con renglones, como la planilla de asistencia */
+.students { list-style: none; margin: .25rem 0 0; padding: 0; background: #fff; border: 1px solid var(--linea);
+  border-radius: 10px; overflow: hidden; }
+.students li { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .8rem 1rem; border-top: 1px solid var(--linea); }
+.students li:first-child { border-top: 0; }
 .students li[hidden] { display: none; }
-.info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.muted { color: #5b6b7b; font-size: .85rem; }
-.status.ok { color: #17803d; font-weight: 600; }
-.status.bad { color: #b42318; font-weight: 600; }
-button.big { font: inherit; font-weight: 700; padding: .9rem 1.2rem; min-width: 7rem; border: 0; border-radius: 10px;
-  background: #17803d; color: #fff; cursor: pointer; }
-button.big.retry { background: #b42318; }
-button.big:disabled { opacity: .6; }
-.card { background: #fff; padding: 1rem; border-radius: 10px; display: flex; flex-direction: column; gap: .75rem; box-shadow: 0 1px 2px #0002; }
-.card label { display: flex; flex-direction: column; gap: .25rem; }
-.err { color: #b42318; margin: 0; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who strong { font-size: 1.05rem; line-height: 1.3; }
+.guardian, .phone { color: var(--suave); font-size: .85rem; line-height: 1.35; }
+.phone { font-variant-numeric: tabular-nums; }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: progress; }
+.arrive { flex: none; min-width: 6.5rem; padding: .8rem 1.1rem; border: 0; border-radius: 8px;
+  background: var(--azul); color: #fff; font: 700 1.1rem var(--display); }
+.arrive:hover { background: var(--tinta); }
+.arrive:active { transform: scale(.97); }
+
+/* El sello de hora: lo único llamativo de la página */
+.students li.arrived { background: #F7F9FC; }
+.stamp { flex: none; display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: .2rem;
+  justify-items: end; padding: .35rem .7rem .4rem; border: 2px solid var(--azul); border-radius: 8px;
+  color: var(--azul); transform: rotate(-2deg); animation: sello .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.stamp .time { font: 700 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.stamp .ampm { font: 600 .8rem var(--display); }
+.stamp .note { grid-column: 1 / -1; font-size: .72rem; font-weight: 700; color: var(--tinta); }
+li.failed .stamp { border-color: var(--error); color: var(--error); }
+li.failed .stamp .note { color: var(--error); }
+.retry { grid-column: 1 / -1; margin-top: .3rem; padding: .35rem .6rem; border: 0; border-radius: 6px;
+  background: var(--error); color: #fff; font-size: .8rem; font-weight: 700; }
+@keyframes sello { from { transform: rotate(-8deg) scale(1.35); opacity: 0; } to { transform: rotate(-2deg) scale(1); opacity: 1; } }
+
+.empty { text-align: center; color: var(--suave); padding: 2rem 1rem; }
+
+/* Formularios */
+.panel { display: flex; flex-direction: column; gap: 1rem; background: #fff; border: 1px solid var(--linea);
+  border-radius: 10px; padding: 1.25rem; }
+.panel label { display: flex; flex-direction: column; gap: .35rem; font-weight: 700; font-size: .9rem; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.primary { padding: .9rem 1rem; border: 0; border-radius: 8px; background: var(--azul); color: #fff;
+  font: 700 1.15rem var(--display); }
+.primary:hover { background: var(--tinta); }
+.err { margin: 0; padding: .6rem .75rem; border-left: 4px solid var(--error); background: #FBECEA; color: var(--error);
+  font-size: .9rem; }
+
+/* Ingreso */
+.page-login main { max-width: 400px; padding-top: 2.5rem; }
+.login { text-align: center; }
+.crest { display: block; margin: 0 auto .75rem; }
+.login h1 { font: 700 1.9rem/1.1 var(--display); color: var(--tinta); margin: 0; }
+.lead { color: var(--suave); margin: .35rem 0 1.5rem; }
+.login .panel { text-align: left; }
+
+@media (max-width: 480px) {
+  .brand small { display: none; }
+  .students li { padding: .75rem .8rem; }
+  .filters select { flex-basis: 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp { animation: none; }
+  .meter span { transition: none; }
+}

@@ -34,12 +34,13 @@ def test_index_masks_phone_and_banner(auth):
 
 def test_arrive_sends_to_test_phone(auth, notifier, tmp_path):
     r = auth.post(f"/arrive/{KEY}")
-    assert r.status_code == 200 and "mensaje enviado" in r.text
+    assert r.status_code == 200 and "Aviso enviado" in r.text
     assert len(notifier.calls) == 1
     to, text = notifier.calls[0]
     assert to == "+573000000000"
-    assert text.startswith("[PRUEBA] Hola Luz Perez. Le informamos que Ana Perez ingresó")
-    assert "Docente Maria Ejemplo." in text
+    assert text.startswith("[PRUEBA] Estimado(a) Luz Perez: La I.E. Sara Ospina Grisales le informa "
+                           "que su hijo(a) Ana Perez llegó a clase hoy")
+    assert text.endswith("con la docente Maria Ejemplo.")
     row = sqlite3.connect(tmp_path / "t.db").execute(
         "select to_phone, intended_phone, status from notifications").fetchall()
     assert row == [("+573000000000", "+573001234567", "sent")]
@@ -72,12 +73,12 @@ def test_second_arrive_does_not_resend(auth, notifier):
 def test_provider_failure_then_retry(auth, notifier, tmp_path):
     notifier.ok = False
     r = auth.post(f"/arrive/{KEY}")
-    assert r.status_code == 200 and "error" in r.text and "Reintentar" in r.text
+    assert r.status_code == 200 and "Aviso no enviado" in r.text and "Reintentar" in r.text
     n = sqlite3.connect(tmp_path / "t.db").execute("select count(*) from attendance").fetchone()[0]
     assert n == 1
     notifier.ok = True
     r = auth.post(f"/arrive/{KEY}")
-    assert "mensaje enviado" in r.text and len(notifier.calls) == 2
+    assert "Aviso enviado" in r.text and len(notifier.calls) == 2
     n = sqlite3.connect(tmp_path / "t.db").execute("select count(*) from attendance").fetchone()[0]
     assert n == 1
 

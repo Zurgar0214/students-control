@@ -1,21 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Ingreso del {{ today }}</h2>
+<section class="today">
+  <h1>{{ today_long }}</h1>
+  <p class="count"><span id="arrived">{{ arrived }}</span> de {{ rows|length }} estudiantes han llegado</p>
+  <div class="meter" aria-hidden="true"><span id="meter" style="width: {{ (arrived / rows|length * 100) if rows else 0 }}%"></span></div>
+</section>
+
 <div class="filters">
-  <input id="q" type="search" placeholder="Buscar por nombre..." autocomplete="off">
+  <input id="q" type="search" placeholder="Buscar estudiante" aria-label="Buscar estudiante" autocomplete="off">
   {% if groups|length > 1 %}
-  <select id="g"><option value="">Todos los grupos</option>
+  <select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>
     {% for g in groups %}<option>{{ g }}</option>{% endfor %}
   </select>
+  {% else %}
+  <span class="group-tag">Grupo {{ groups[0]|capitalize if groups else "" }}</span>
   {% endif %}
 </div>
+
 <ul class="students" id="list">
   {% for r in rows %}{% with s=r.s, state=r.state, phone=r.phone %}{% include "_row.html" %}{% endwith %}{% endfor %}
 </ul>
-<p id="empty" class="muted" hidden>Sin resultados.</p>
+<p id="empty" class="empty" hidden>Ningún estudiante coincide con la búsqueda.</p>
+
 <script>
 const q = document.getElementById('q'), g = document.getElementById('g');
-function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+const total = {{ rows|length }};
+function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function filtrar() {
   const t = norm(q.value.trim()), grp = g ? g.value : '';
   let n = 0;
@@ -25,7 +35,13 @@ function filtrar() {
   });
   document.getElementById('empty').hidden = n > 0;
 }
+function contar() {
+  const n = document.querySelectorAll('#list li[data-arrived]').length;
+  document.getElementById('arrived').textContent = n;
+  document.getElementById('meter').style.width = (total ? n / total * 100 : 0) + '%';
+}
 q.addEventListener('input', filtrar);
 if (g) g.addEventListener('change', filtrar);
+document.body.addEventListener('htmx:afterSwap', () => { contar(); filtrar(); });
 </script>
 {% endblock %}

@@ -30,6 +30,8 @@ class Settings:
     twilio_token: str
     twilio_from: str
     cookie_secure: bool
+    twilio_api_key: str = ""     # SK... (alternativa al Auth Token)
+    twilio_api_secret: str = ""
 
     @property
     def test_phones(self) -> list:
@@ -58,6 +60,8 @@ class Settings:
             twilio_token=g("TWILIO_AUTH_TOKEN"),
             twilio_from=g("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886"),
             cookie_secure=g("COOKIE_SECURE", "false").lower() in ("1", "true", "yes"),
+            twilio_api_key=g("TWILIO_API_KEY_SID"),
+            twilio_api_secret=g("TWILIO_API_KEY_SECRET"),
         )
         s.validate()
         return s
@@ -77,5 +81,14 @@ class Settings:
             raise ConfigError("NOTIFIER debe ser console, callmebot o twilio")
         if self.notifier == "callmebot" and not self.callmebot_apikey:
             raise ConfigError("NOTIFIER=callmebot requiere CALLMEBOT_APIKEY")
-        if self.notifier == "twilio" and not (self.twilio_sid and self.twilio_token):
-            raise ConfigError("NOTIFIER=twilio requiere TWILIO_ACCOUNT_SID y TWILIO_AUTH_TOKEN")
+        if self.notifier == "twilio":
+            if not self.twilio_sid.startswith("AC"):
+                raise ConfigError("TWILIO_ACCOUNT_SID debe ser el Account SID (empieza por AC). "
+                                  "Si tienes una API Key (SK...), ponla en TWILIO_API_KEY_SID")
+            if self.twilio_api_key and not self.twilio_api_key.startswith("SK") and not self.twilio_token:
+                raise ConfigError("TWILIO_API_KEY_SID debe empezar por SK (es la API Key, no el Account SID)")
+            if not (self.twilio_token or (self.twilio_api_key.startswith("SK") and self.twilio_api_secret)):
+                raise ConfigError("NOTIFIER=twilio requiere TWILIO_AUTH_TOKEN, o bien "
+                                  "TWILIO_API_KEY_SID + TWILIO_API_KEY_SECRET")
+            if not self.twilio_from.startswith("whatsapp:+"):
+                raise ConfigError("TWILIO_WHATSAPP_FROM debe tener la forma whatsapp:+17372212163")

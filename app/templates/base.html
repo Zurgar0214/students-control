@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D4E9E">
 <title>{{ school }} · Control de ingreso</title>
+<link rel="icon" href="/static/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 </head>
-<body>
-{% if banner %}<div class="banner">{{ banner }}</div>{% endif %}
-<header>
-  <div>
-    <h1>{{ school }}</h1>
-    <p class="sub">Docente {{ teacher }}</p>
-  </div>
-  {% if request.session.get("user") %}
+<body class="{% block body_class %}{% endblock %}">
+{% if banner %}<div class="banner" role="status">{{ banner }}</div>{% endif %}
+{% if request.session.get("user") %}
+<header class="top">
+  <a class="brand" href="/">
+    <img src="/static/logo.png" alt="Escudo del colegio" width="44" height="44">
+    <span>
+      <strong>{{ school }}</strong>
+      <small>Docente {{ teacher }}</small>
+    </span>
+  </a>
   <nav>
-    <a href="/">Grupo</a> <a href="/report">Reporte</a>
+    <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Llegadas</a>
+    <a href="/report" {% if request.url.path == "/report" %}aria-current="page"{% endif %}>Reporte</a>
     <form method="post" action="/logout"><button class="link">Salir</button></form>
   </nav>
-  {% endif %}
 </header>
+{% endif %}
 <main>{% block content %}{% endblock %}</main>
 </body>
 </html>
