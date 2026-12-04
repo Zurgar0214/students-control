@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Ingreso del {{ today }}</h2>
+<div class="filters">
+  <input id="q" type="search" placeholder="Buscar por nombre..." autocomplete="off">
+  {% if groups|length > 1 %}
+  <select id="g"><option value="">Todos los grupos</option>
+    {% for g in groups %}<option>{{ g }}</option>{% endfor %}
+  </select>
+  {% endif %}
+</div>
+<ul class="students" id="list">
+  {% for r in rows %}{% with s=r.s, state=r.state, phone=r.phone %}{% include "_row.html" %}{% endwith %}{% endfor %}
+</ul>
+<p id="empty" class="muted" hidden>Sin resultados.</p>
+<script>
+const q = document.getElementById('q'), g = document.getElementById('g');
+function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function filtrar() {
+  const t = norm(q.value.trim()), grp = g ? g.value : '';
+  let n = 0;
+  document.querySelectorAll('#list li').forEach(li => {
+    const ok = norm(li.dataset.name).includes(t) && (!grp || li.dataset.group === grp);
+    li.hidden = !ok; if (ok) n++;
+  });
+  document.getElementById('empty').hidden = n > 0;
+}
+q.addEventListener('input', filtrar);
+if (g) g.addEventListener('change', filtrar);
+</script>
+{% endblock %}

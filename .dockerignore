@@ -1,0 +1,7 @@
+data/
+students-list/
+.env
+*.db
+.venv
+tests/
+__pycache__/

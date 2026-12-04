@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ school }} · Control de ingreso</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+{% if banner %}<div class="banner">{{ banner }}</div>{% endif %}
+<header>
+  <div>
+    <h1>{{ school }}</h1>
+    <p class="sub">Docente {{ teacher }}</p>
+  </div>
+  {% if request.session.get("user") %}
+  <nav>
+    <a href="/">Grupo</a> <a href="/report">Reporte</a>
+    <form method="post" action="/logout"><button class="link">Salir</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

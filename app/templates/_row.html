@@ -1,0 +1,21 @@
+<li id="row-{{ s.key }}" data-name="{{ s.name }}" data-group="{{ s.group }}">
+  <div class="info">
+    <strong>{{ s.name }}</strong>
+    <span class="muted">{{ s.group }} · Acudiente: {{ s.guardian or "—" }} · {{ phone }}</span>
+    {% if state %}
+    <span class="status {{ 'ok' if state.msg != 'failed' else 'bad' }}">
+      ✔ {{ state.time }} ·
+      {% if state.msg == 'sent' %}mensaje enviado
+      {% elif state.msg == 'failed' %}✖ error
+      {% else %}sin mensaje (sin celular){% endif %}
+    </span>
+    {% else %}<span class="muted">Sin ingreso hoy</span>{% endif %}
+  </div>
+  {% if not state %}
+  <button class="big" hx-post="/arrive/{{ s.key }}" hx-target="#row-{{ s.key }}" hx-swap="outerHTML"
+          hx-disabled-elt="this">Llegó</button>
+  {% elif state.msg == 'failed' %}
+  <button class="big retry" hx-post="/arrive/{{ s.key }}" hx-target="#row-{{ s.key }}" hx-swap="outerHTML"
+          hx-disabled-elt="this">Reintentar</button>
+  {% endif %}
+</li>

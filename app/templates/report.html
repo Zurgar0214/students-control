@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" action="/report.csv" class="card">
+  <h2>Reporte de ingresos</h2>
+  <label>Desde <input type="date" name="start" value="{{ today }}" required></label>
+  <label>Hasta <input type="date" name="end" value="{{ today }}" required></label>
+  <button class="big">Descargar CSV</button>
+</form>
+{% endblock %}

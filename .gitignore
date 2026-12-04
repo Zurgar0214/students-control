@@ -1,0 +1,23 @@
+# Datos personales de estudiantes (NUNCA subir)
+students-list/
+*.xlsx
+*.xls
+*.csv
+
+# Entorno y secretos
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Bases de datos locales
+*.db
+*.sqlite3
+
+# Claude Code local
+.claude/settings.local.json
+data/

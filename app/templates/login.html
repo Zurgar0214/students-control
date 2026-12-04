@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" action="/login" class="card">
+  <h2>Ingresar</h2>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
+  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="big">Entrar</button>
+</form>
+{% endblock %}

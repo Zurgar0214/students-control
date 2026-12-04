@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1d2733; }
+.banner { background: #f5b301; color: #222; padding: .5rem 1rem; text-align: center; font-weight: 600; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: .5rem; padding: .75rem 1rem; background: #0b5394; color: #fff; }
+header h1 { font-size: 1.1rem; margin: 0; }
+.sub { margin: 0; font-size: .85rem; opacity: .85; }
+nav { display: flex; gap: 1rem; align-items: center; }
+nav a, button.link { color: #fff; background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+nav form { margin: 0; }
+main { max-width: 760px; margin: 0 auto; padding: 1rem; }
+.filters { display: flex; gap: .5rem; margin-bottom: .75rem; }
+input, select { font: inherit; padding: .7rem; border: 1px solid #b8c2cc; border-radius: 8px; width: 100%; background: #fff; }
+.filters input { flex: 2; } .filters select { flex: 1; }
+.students { list-style: none; margin: 0; padding: 0; }
+.students li { display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  background: #fff; border-radius: 10px; padding: .75rem; margin-bottom: .5rem; box-shadow: 0 1px 2px #0002; }
+.students li[hidden] { display: none; }
+.info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.muted { color: #5b6b7b; font-size: .85rem; }
+.status.ok { color: #17803d; font-weight: 600; }
+.status.bad { color: #b42318; font-weight: 600; }
+button.big { font: inherit; font-weight: 700; padding: .9rem 1.2rem; min-width: 7rem; border: 0; border-radius: 10px;
+  background: #17803d; color: #fff; cursor: pointer; }
+button.big.retry { background: #b42318; }
+button.big:disabled { opacity: .6; }
+.card { background: #fff; padding: 1rem; border-radius: 10px; display: flex; flex-direction: column; gap: .75rem; box-shadow: 0 1px 2px #0002; }
+.card label { display: flex; flex-direction: column; gap: .25rem; }
+.err { color: #b42318; margin: 0; }
