@@ -23,7 +23,7 @@ class FakeNotifier(Notifier):
         self.calls = []
         self.ok = True
 
-    def send(self, to, text):
+    def send(self, to, text, variables=None):
         self.calls.append((to, text))
         return (True, "id1", None) if self.ok else (False, None, "boom")
 

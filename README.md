@@ -18,8 +18,21 @@ En `APP_MODE=test` todos los mensajes llegan a `TEST_PHONE`, nunca al acudiente.
 
 ## Enviar WhatsApp de verdad
 
-- **CallMeBot** (gratis, solo a tu propio número): activa el bot según su web, luego `NOTIFIER=callmebot` y `CALLMEBOT_APIKEY=...`.
-- **Twilio Sandbox**: `NOTIFIER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (y `TWILIO_WHATSAPP_FROM`, por defecto el número del sandbox). El destino debe haberse unido al sandbox.
+Prueba rápida de cualquier proveedor (envía 1 mensaje a cada `TEST_PHONE`): `python scripts/send_test.py`.
+
+- **Infobip WhatsApp — probado y funcionando** (prueba gratuita de 14 días):
+  `NOTIFIER=infobip_wa`, `INFOBIP_BASE_URL=xxxxx.api.infobip.com`, `INFOBIP_API_KEY=...`,
+  `INFOBIP_WA_FROM=447860088970` (remitente compartido de prueba que muestre tu portal).
+  Antes de recibir, el número destino debe enviar por WhatsApp la **palabra clave** de tu cuenta
+  (portal → Configuración de tráfico entrante → Palabras clave) al remitente. Si no, Infobip acepta
+  el envío pero queda `UNDELIVERABLE`. La prueba solo entrega al número registrado en Infobip.
+- **Infobip SMS**: `NOTIFIER=infobip_sms` (texto corto sin tildes), `INFOBIP_SMS_FROM` opcional.
+- **Meta WhatsApp Cloud API**: `NOTIFIER=meta`, `META_WA_TOKEN`, `META_WA_PHONE_NUMBER_ID`. Texto libre
+  solo si el destino escribió al número de prueba en las últimas 24 h; token temporal de 24 h.
+- **Twilio WhatsApp**: el remitente de prueba nuevo exige plantillas (`TWILIO_CONTENT_SID`, error 21654);
+  no sirve para texto libre en cuenta trial. **Twilio SMS**: `NOTIFIER=twilio_sms` + `TWILIO_SMS_FROM`
+  (requiere número Twilio, Geo permissions para Colombia y destinos verificados).
+- **CallMeBot**: `NOTIFIER=callmebot`, `CALLMEBOT_APIKEY` (gratis, solo a tu número; a veces sin cupo).
 
 ## Desplegar en Render
 

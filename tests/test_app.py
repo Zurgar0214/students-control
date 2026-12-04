@@ -112,3 +112,68 @@ def test_from_env_fails_without_test_phone(monkeypatch):
     monkeypatch.delenv("TEST_PHONE", raising=False)
     with pytest.raises(ConfigError):
         Settings.from_env()
+
+
+def test_meta_requiere_credenciales(tmp_path):
+    import pytest
+    from app.config import ConfigError
+    with pytest.raises(ConfigError):
+        make_settings(tmp_path, notifier="meta").validate()
+
+
+def test_meta_notifier_envia_texto(monkeypatch):
+    from app import notifier as n
+    sent = {}
+
+    class R:
+        status_code = 200
+        text = ""
+        def json(self):
+            return {"messages": [{"id": "wamid.X"}]}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(url=url, auth=headers["Authorization"], body=json)
+        return R()
+
+    monkeypatch.setattr(n.httpx, "post", fake_post)
+    ok, pid, err = n.MetaNotifier("tok", "123").send("+573001234567", "hola")
+    assert ok and pid == "wamid.X" and err is None
+    assert sent["url"].endswith("/123/messages") and sent["auth"] == "Bearer tok"
+    assert sent["body"]["to"] == "573001234567" and sent["body"]["text"]["body"] == "hola"
+
+
+def test_sms_corto_y_sin_tildes(tmp_path, monkeypatch):
+    from app import notifier as n
+    sent = {}
+
+    class R:
+        status_code = 201
+        text = ""
+        def json(self):
+            return {"sid": "SM1"}
+
+    monkeypatch.setattr(n.httpx, "post", lambda url, data, auth, timeout: (sent.update(data=data), R())[1])
+    ok, pid, _ = n.TwilioNotifier("AC1", "tok", "+15550001111", sms=True).send("+573001234567", "hola")
+    assert ok and pid == "SM1"
+    assert sent["data"] == {"From": "+15550001111", "To": "+573001234567", "Body": "hola"}
+
+
+def test_infobip_whatsapp(monkeypatch):
+    from app import notifier as n
+    sent = {}
+
+    class R:
+        status_code = 200
+        text = ""
+        def json(self):
+            return {"to": "573001234567", "messageId": "ib1", "status": {"groupName": "PENDING"}}
+
+    def fake_post(url, json, timeout, headers):
+        sent.update(url=url, body=json, auth=headers["Authorization"])
+        return R()
+
+    monkeypatch.setattr(n.httpx, "post", fake_post)
+    ok, pid, err = n.InfobipNotifier("abc.api.infobip.com", "key", "wa", "447860099299").send("+573001234567", "hola")
+    assert ok and pid == "ib1" and err is None
+    assert sent["url"] == "https://abc.api.infobip.com/whatsapp/1/message/text"
+    assert sent["auth"] == "App key" and sent["body"]["to"] == "573001234567"

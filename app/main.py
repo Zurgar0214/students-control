@@ -85,7 +85,18 @@ def create_app(settings: Settings = None, notifier=None) -> FastAPI:
             return [(p, first) for p in settings.test_phones]
         return [(p, p) for p in student.phones]
 
+    def sms_text(student, moment):
+        # SMS: corto y sin tildes (GSM-7) para caber en un solo segmento y gastar 1 SMS
+        import unicodedata
+        hora = db.fmt_time(moment).replace(" a. m.", "am").replace(" p. m.", "pm")
+        t = (f"{settings.school_name}: su hijo(a) {student.name} llego a clase a las "
+             f"{hora}. Prof. {settings.display_name}")
+        # La cuenta de prueba de Twilio ya antepone "Sent from your Twilio trial account"
+        return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+
     def message(student, moment):
+        if settings.notifier in ("twilio_sms", "infobip_sms"):
+            return sms_text(student, moment)
         saludo = f"Estimado(a) {student.guardian}:" if student.guardian else "Estimado(a) acudiente:"
         text = (f"{saludo} La {settings.school_name} le informa que su hijo(a) {student.name} "
                 f"llegó a clase hoy {db.fmt_date(moment)} a las {db.fmt_time(moment)}, "
@@ -162,7 +173,10 @@ def create_app(settings: Settings = None, notifier=None) -> FastAPI:
                 if last.get(to) == "sent":
                     continue
                 try:
-                    ok, pid, err = notifier.send(to, message(student, arrived))
+                    ok, pid, err = notifier.send(to, message(student, arrived), variables={
+                        "student": student.name, "guardian": student.guardian or "acudiente",
+                        "date": db.fmt_date(arrived), "time": db.fmt_time(arrived),
+                        "school": settings.school_name, "teacher": settings.display_name})
                 except Exception as e:  # noqa: BLE001
                     ok, pid, err = False, None, f"{type(e).__name__}: {e}"[:300]
                 conn.execute(
